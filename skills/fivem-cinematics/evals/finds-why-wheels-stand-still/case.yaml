@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: finds-why-wheels-stand-still
+expected_outcome: |
+  Says that setting the place every picture keeps the physics of the game from turning the wheels, and that the added lean pushes the wheels into the road.
+  The corrected drive.lua moves the car by speed with physics on and a driver at the wheel.
+context:
+  scaffold_script: place-files.sh

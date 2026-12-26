@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: plans-the-story-first
+expected_outcome: |
+  plan.md tells a story in which somebody needs the dealership, with a beat list, a cast with reasons and narration lines.
+  films/dealer.lua is a film for cinekit with six shots.

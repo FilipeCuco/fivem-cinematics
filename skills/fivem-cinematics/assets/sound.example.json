@@ -1,0 +1,12 @@
+{
+ "bpm": 120,
+ "beats": 12,
+ "sounds": [
+  { "name": "car_pass", "beat": 0, "gain": 0.7, "at": 0.95 },
+  { "name": "car_ride", "beat": 2, "gain": 0.6 },
+  { "name": "skid", "beat": 4, "gain": 0.35, "pan": 0.3 },
+  { "name": "hum", "beat": 6, "gain": 0.05, "seconds": 1.0 },
+  { "name": "whoosh", "beat": 7.45, "gain": 0.4 },
+  { "name": "hit", "beat": 8, "gain": 0.8, "seconds": 1.2, "pitch": 55 }
+ ]
+}

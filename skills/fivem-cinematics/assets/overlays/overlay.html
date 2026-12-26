@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8"><style>
+* { margin: 0; box-sizing: border-box } html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; color: #fff }
+#s { position: absolute; inset: 0 } #s * { position: absolute }
+.m { font: 600 28px Consolas, "DejaVu Sans Mono", monospace; letter-spacing: 1px; text-shadow: 0 0 8px rgba(0,0,0,.9); white-space: pre }
+.b { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", "Noto Sans", sans-serif }
+.lines { inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 2px, transparent 2px 5px) } .vig { inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0,0,0,.62) 112%) }
+</style><div id="s"></div><script>
+// Every kind is a function of (picture, options) that returns HTML: the same picture always looks the same, so it can be photographed one by one.
+// 1920 x 1080, 60 pictures a second. Add your own kind here; scripts/overlays.mjs finds it by its name.
+const s = document.getElementById('s'), clamp = u => Math.min(1, Math.max(0, u)), out = u => 1 - (1 - clamp(u)) ** 4;
+const dice = i => { const v = Math.sin(i * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); }, p2 = n => String(n).padStart(2, '0');
+const safe = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const clock = (o, f) => { const [h, m, q] = (o.time || '22:41:07').split(':').map(Number), t = h * 3600 + m * 60 + q + f / 60; return `${p2(Math.floor(t / 3600) % 24)}:${p2(Math.floor(t / 60) % 60)}:${p2(Math.floor(t % 60))}.${p2(Math.floor(t % 1 * 100))}`; };
+const KIND = {
+  // a security camera: { left, right, foot, time, date }
+  cctv(f, o) {
+    let h = '<div class="lines"></div><div class="vig"></div>';
+    if (f < 5 || f > (o.count || 60) - 6) for (let i = 0; i < 9; i++) h += `<div style="left:0;right:0;top:${dice(f * 7 + i) * 1080}px;height:${4 + dice(f + i * 3) * 34}px;background:rgba(${dice(i + f) > .5 ? '190,255,220' : '255,255,255'},${.10 + dice(i * 5 + f) * .25})"></div>`;
+    h += `<div style="left:0;right:0;top:${(f * 23) % 1300 - 160}px;height:140px;background:linear-gradient(transparent,rgba(210,255,230,.055),transparent)"></div>`;
+    h += `<div class="m" style="left:76px;top:62px">${safe(o.left || 'CAM 03')}</div><div class="m" style="right:76px;top:62px">${safe(o.date || '')}   ${clock(o, f)}</div>`;
+    return h + `<div class="m" style="left:76px;bottom:62px">${safe(o.foot || 'SECURITY')}</div><div class="m" style="right:76px;bottom:62px"><span style="position:static;color:#ff3b3b;opacity:${f % 30 < 18 ? 1 : .1}">&#9679;</span> REC</div>`;
+  },
+  // a drone or helicopter: { left, right, box: [x, y, w, h, moves x, moves y a picture], tag, time }
+  drone(f, o) {
+    const L = (a, b, c, d) => `<div style="left:${a}px;top:${b}px;width:${c}px;height:${d}px;background:#fff"></div>`;
+    let h = '<div class="lines" style="opacity:.45"></div><div class="vig" style="opacity:.8"></div>';
+    for (const [a, b, sx, sy] of [[64, 64, 1, 1], [1856, 64, -1, 1], [64, 1016, 1, -1], [1856, 1016, -1, -1]]) h += L(sx > 0 ? a : a - 70, sy > 0 ? b : b - 3, 70, 3) + L(sx > 0 ? a : a - 3, sy > 0 ? b : b - 70, 3, 70);
+    h += L(958, 440, 3, 50) + L(958, 590, 3, 50) + L(860, 538, 50, 3) + L(1010, 538, 50, 3);
+    h += `<div class="m" style="left:92px;top:90px">${safe(o.left || 'DRONE 02   AIR SUPPORT')}</div><div class="m" style="right:92px;top:90px;text-align:right">${clock(o, f)}\n${safe(o.right || 'LOS SANTOS, SA')}</div>`;
+    h += `<div class="m" style="left:92px;bottom:90px">HDG ${214 + Math.floor(f / 9)}\nALT ${(88 - f * .03).toFixed(1)} FT</div><div class="m" style="right:92px;bottom:90px;text-align:right">ZOOM 2.0X\nIR WHITE HOT</div>`;
+    if (o.box && f >= 5) {
+      const [x0, y0, w0, h0, mx = 0, my = 0] = o.box, k = out((f - 5) / 9), x = x0 + f * mx, y = y0 + f * my, w = w0 + (1 - k) * 700, q = h0 + (1 - k) * 480;
+      h += `<div style="left:${x - w / 2}px;top:${y - q / 2}px;width:${w}px;height:${q}px;border:4px solid #ffdf3d;opacity:${k}"></div>`;
+      if (f > 11 && o.tag) h += `<div class="m" style="left:${x - w / 2}px;top:${y - q / 2 - 40}px;font-size:25px;color:#000;background:#ffdf3d;padding:4px 10px;text-shadow:none">${safe(o.tag)}</div>`;
+    }
+    return h;
+  },
+  // a live stream on a phone; goes with the look "phone" of cut.py: { name, comments: [[who, what, picture], ...], accent }
+  phone(f, o) {
+    const W = 560, H = 1010, X = 680, Y = 35, a = o.accent || '#ff2d5f', say = o.comments || [['mika', 'is that REAL??', -30], ['vnx', 'no way', -16], ['tropic', 'stop filming and RUN', 4]];
+    let c = ''; const row = 78, shown = say.filter(q => f >= q[2]), last = shown[shown.length - 1], up = last ? out((f - last[2]) / 8) : 1;
+    shown.slice(-5).forEach((q, i, all) => { const n = all.length - 1 - i, y = H - 170 - (n + up - 1) * row - row; c += `<div class="b" style="left:30px;top:${y}px;width:430px;opacity:${n ? 1 - n * .16 : up}"><div style="position:static;font-size:20px;font-weight:600;color:#ffd0dd">${safe(q[0])}</div><div style="position:static;font-size:25px;font-weight:600;text-shadow:0 2px 8px #000">${safe(q[1])}</div></div>`; });
+    for (let i = 0; i < 12; i++) { const t = f + 30 - i * 7; if (t > 0 && t < 46) c += `<div style="right:${46 + Math.sin(t / 6 + i) * 22}px;bottom:${120 + t * 9}px;font-size:${34 + dice(i) * 22}px;color:${[a, '#ff5f8d', '#ffd23d'][i % 3]};opacity:${clamp((46 - t) / 18)};transform:scale(${out(t / 8)})">&#10084;</div>`; }
+    const n = Math.round(1204 + 17800 * (f / 60) ** 2);
+    return `<div style="left:${X - 16}px;top:${Y - 16}px;width:${W + 32}px;height:${H + 32}px;border-radius:78px;border:16px solid #08080a;box-shadow:0 0 0 3px #3a3a42,0 30px 90px 20px rgba(0,0,0,.75)"></div>
+    <div style="left:${X}px;top:${Y}px;width:${W}px;height:${H}px;border-radius:62px;overflow:hidden;background:linear-gradient(rgba(0,0,0,.45),transparent 18%,transparent 48%,rgba(0,0,0,.72))">
+      <div style="left:50%;top:16px;width:150px;height:34px;margin-left:-75px;border-radius:20px;background:#000"></div>
+      <div class="b" style="left:30px;top:74px;font-size:24px;font-weight:700;background:${a};border-radius:10px;padding:7px 15px;letter-spacing:1px">LIVE</div>
+      <div class="b" style="left:124px;top:74px;font-size:24px;font-weight:600;background:rgba(0,0,0,.5);border-radius:10px;padding:7px 15px;white-space:pre">&#128065;  ${n.toLocaleString('en-US')}</div>
+      <div class="b" style="right:30px;top:78px;font-size:22px;font-weight:600;text-shadow:0 2px 8px #000">${safe(o.name || '@street.live')}</div>${c}
+      <div class="b" style="left:28px;right:28px;bottom:46px;height:62px;border-radius:32px;border:2px solid rgba(255,255,255,.45);padding:15px 26px;font-size:23px;color:rgba(255,255,255,.75)">Say something...</div>
+      <div style="left:50%;bottom:14px;width:190px;height:6px;margin-left:-95px;border-radius:3px;background:rgba(255,255,255,.85)"></div></div>`;
+  },
+  // a flash for a blast, 16 pictures: { x, y } = where it comes from
+  flash(f, o) {
+    const k = Math.exp(-f / 3.6), w = 900 + f * 150, x = o.x ?? 960, y = o.y ?? 600;
+    return `<div style="inset:0;background:rgba(255,214,160,${(.92 * Math.exp(-f / 1.5)).toFixed(3)})"></div><div style="left:${x - w}px;top:${y - w}px;width:${2 * w}px;height:${2 * w}px;background:radial-gradient(circle,rgba(255,244,214,${k}),rgba(255,150,50,${.75 * k}) 26%,rgba(255,70,20,${.34 * k}) 52%,transparent 72%)"></div>`;
+  },
+  // the name of a part, below on the left, 42 pictures and then still: { text, small, accent }
+  label(f, o) {
+    const a = o.accent || '#ff2d5f', bar = out(f / 9), u = clamp((f - 16) / 12); let x = '';
+    String(o.text || '').split(' ').forEach((w, i) => { const v = out((f - 5 - i * 3) / 12); x += `<span style="position:relative;display:inline-block;overflow:hidden;margin-right:22px;padding:0 6px 6px 0"><span style="position:relative;display:inline-block;transform:translateY(${(1 - v) * 105}%)">${safe(w)}</span></span>`; });
+    return `<div style="left:0;right:0;bottom:0;height:420px;background:linear-gradient(transparent,rgba(0,0,0,.5));opacity:${clamp(f / 12)}"></div>
+    <div style="left:88px;bottom:${151 - 59 * bar}px;width:16px;height:${118 * bar}px;background:${a};box-shadow:0 0 30px ${a}"></div>
+    <div style="left:132px;bottom:126px;font:italic 900 74px/1 'Arial Black','Segoe UI Black',sans-serif;white-space:nowrap;letter-spacing:-2px;text-shadow:0 5px 22px rgba(0,0,0,.6)">${x}</div>
+    <div class="b" style="left:138px;bottom:90px;font-size:25px;font-weight:600;letter-spacing:7px;white-space:nowrap;opacity:${u};transform:translateX(${(1 - out(u)) * -30}px);text-shadow:0 2px 10px #000">${safe(o.small)}</div>`;
+  },
+  // the end, 90 pictures and then still: { text, small, chips: [...], accent }
+  end(f, o) {
+    const a = o.accent || '#ff2d5f', t = String(o.text || ''), size = Math.min(190, 1700 / Math.max(6, t.length));
+    const big = [...t].map((c, i) => { const u = out((f - i * 2) / 16); return `<span style="position:relative;display:inline-block;white-space:pre;opacity:${u};transform:translateY(${(1 - u) * 90}px) scale(${1.25 - .25 * u});filter:blur(${(1 - u) * 14}px)">${safe(c)}</span>`; }).join('');
+    const u = out((f - 22) / 14), v = out((f - 30) / 14);
+    const chips = (o.chips || []).map((c, i) => { const k = out((f - 40 - i * 5) / 12); return `<span class="b" style="position:relative;display:inline-block;margin:0 11px;padding:13px 30px;font-size:27px;font-weight:700;letter-spacing:3px;border:2px solid rgba(255,255,255,.85);border-radius:12px;background:rgba(10,6,12,.45);opacity:${k};transform:translateY(${(1 - k) * 34}px)">${safe(c)}</span>`; }).join('');
+    return `<div style="inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(8,4,14,.62),rgba(8,4,14,.30) 60%,rgba(8,4,14,.55));opacity:${clamp(f / 18)}"></div>
+    <div style="left:0;right:0;bottom:572px;text-align:center;font:italic 900 ${size}px/1 'Arial Black','Segoe UI Black',sans-serif;letter-spacing:${-size / 24}px;white-space:nowrap;filter:drop-shadow(0 0 10px ${a}) drop-shadow(0 0 34px ${a})">${big}</div>
+    <div style="left:50%;top:548px;width:${860 * u}px;height:6px;margin-left:${-430 * u}px;background:${a};box-shadow:0 0 26px ${a}"></div>
+    <div class="b" style="left:0;right:0;top:584px;text-align:center;font-size:62px;font-weight:700;letter-spacing:${34 - 14 * v}px;padding-left:20px;opacity:${v};text-shadow:0 3px 18px #000">${safe(o.small)}</div>
+    <div style="left:0;right:0;top:706px;text-align:center;white-space:nowrap">${chips}</div>`;
+  },
+};
+window.show = (kind, f, o) => { if (!KIND[kind]) throw new Error(`there is no overlay ${kind}; there are ${Object.keys(KIND).join(', ')}`); s.innerHTML = KIND[kind](f, o || {}); return true; };
+</script>

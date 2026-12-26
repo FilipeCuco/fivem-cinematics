@@ -1,0 +1,9 @@
+{
+  "name": "fivem-cinematics",
+  "displayName": "FiveM cinematics",
+  "version": "1.0.0",
+  "description": "Make professional cinematics, trailers and showcase videos inside FiveM / GTA V",
+  "author": { "name": "NORTHSTAR" },
+  "license": "MIT",
+  "keywords": ["fivem", "gta5", "cinematic", "trailer", "video", "obs", "ffmpeg"]
+}

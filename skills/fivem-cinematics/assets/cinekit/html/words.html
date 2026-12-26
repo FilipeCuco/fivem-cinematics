@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html, body { margin: 0; width: 2048px; height: 512px; overflow: hidden; background: transparent; }
+body { display: flex; align-items: center; justify-content: center; }
+#line { white-space: pre; line-height: 1; }
+</style></head><body><div id="line"></div><script>
+// one line of text, as large as fits; sent by client/words.lua
+const line = document.getElementById('line');
+addEventListener('message', ({ data }) => {
+  const o = typeof data === 'string' ? JSON.parse(data) : data;
+  if (!('text' in o)) return;
+  const glow = +o.glow || 0, light = o.glowColour || o.colour || '#fff';
+  line.style.cssText = `font: 700 256px ${o.font || '"Arial Black", "Segoe UI"'}, sans-serif; color: ${o.colour || '#fff'}`;
+  line.style.textShadow = glow ? `0 0 ${18 * glow}px ${light}, 0 0 ${56 * glow}px ${light}, 0 0 ${110 * glow}px ${light}` : '0 6px 12px rgba(0,0,0,.6)';
+  line.textContent = String(o.text ?? '');
+  const room = 1940 - glow * 120;
+  if (line.scrollWidth > room) line.style.fontSize = 256 * room / line.scrollWidth + 'px';
+});
+</script></body></html>

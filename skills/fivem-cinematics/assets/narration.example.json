@@ -1,0 +1,9 @@
+{
+ "bpm": 120,
+ "voice": "af_heart",
+ "speed": 1.0,
+ "lines": [
+  { "id": "v01", "beat": 2.2, "say": "He said ten minutes." },
+  { "id": "v02", "beat": 6.2, "say": "He is never late." }
+ ]
+}

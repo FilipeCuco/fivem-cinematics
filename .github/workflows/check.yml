@@ -1,0 +1,33 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg lua5.4
+      - run: pip install numpy
+      - name: links, front matter, versions, private paths
+        run: python tests/check_repo.py
+      - name: Lua can be read
+        run: find skills -name '*.lua' -print0 | xargs -0 -n1 luac5.4 -p
+      - name: camera curves
+        run: lua5.4 tests/curve.lua
+      - name: from a recording to a film
+        run: python tests/test_pipeline.py
+      - name: overlays
+        run: |
+          node skills/fivem-cinematics/scripts/overlays.mjs skills/fivem-cinematics/assets/overlays.example.json /tmp/ov
+          test "$(ls /tmp/ov/waiting | wc -l)" = 42

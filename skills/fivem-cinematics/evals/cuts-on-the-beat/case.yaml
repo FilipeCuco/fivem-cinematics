@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: cuts-on-the-beat
+expected_outcome: |
+  edit.json for scripts/cut.py: four cuts without a hole from beat 0 to 8, in the wished order, no cut longer than its shot, the security camera with the look cctv.
+  The answer names the beat on which boom begins.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,12 @@
+{
+  "name": "fivem-cinematics",
+  "description": "Professional cinematics inside FiveM / GTA V, from the idea to the finished film",
+  "owner": { "name": "NORTHSTAR" },
+  "plugins": [
+    {
+      "name": "fivem-cinematics",
+      "source": "./",
+      "description": "Story, staging, filming, cutting, sound, narration and checking of FiveM trailers and showcase videos"
+    }
+  ]
+}

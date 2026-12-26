@@ -1,0 +1,20 @@
+# what filming and cutting leave behind
+.cut/
+ov/
+sheets/
+voice/*.wav
+*.shots.json
+*.mkv
+*.mp4
+!docs/media/*.mp4
+*.wav
+**/cinekit/out/
+
+node_modules/
+package-lock.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

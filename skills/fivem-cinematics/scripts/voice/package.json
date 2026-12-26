@@ -1,0 +1,9 @@
+{
+  "name": "cinekit-voice",
+  "private": true,
+  "type": "module",
+  "description": "Speaks a narration with Kokoro on this computer",
+  "dependencies": {
+    "kokoro-js": "^1.2.1"
+  }
+}
